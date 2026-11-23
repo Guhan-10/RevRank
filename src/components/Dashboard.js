@@ -5,6 +5,7 @@ import CarCard from "./CarCard";
 function Dashboard({ refreshKey }) {
     const [topCars, setTopCars] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     useEffect(() => {
         setLoading(true);
@@ -14,12 +15,13 @@ function Dashboard({ refreshKey }) {
                 setLoading(false);
             })
             .catch(err => {
-                console.error("Error fetching top cars", err);
+                setError(err.message);
                 setLoading(false);
             });
     }, [refreshKey]);
 
     if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading Top Performers...</div>;
+    if (error) return <div className="alert-banner alert-error">{error}</div>;
     if (topCars.length === 0) return null;
 
     return (

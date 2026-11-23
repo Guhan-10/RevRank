@@ -43,19 +43,15 @@ function AddCar({ onCarAdded }) {
 
       const data = await addCar(payload);
 
-      if (data.error) {
-        setMessage({ text: data.error, type: "error" });
-      } else {
-        setMessage({ text: data.meaasge || "Car added successfully!", type: "success" });
-        setForm({
-          car_name: "", brand: "", vehicle_type: "", engine_type: "",
-          engine_cc: "", horsepower: "", torque: "", mileage: "",
-          price: "", transmission: "", year: "",
-        });
-        if (onCarAdded) onCarAdded();
-      }
+      setMessage({ text: data.message || "Car added successfully!", type: "success" });
+      setForm({
+        car_name: "", brand: "", vehicle_type: "", engine_type: "",
+        engine_cc: "", horsepower: "", torque: "", mileage: "",
+        price: "", transmission: "", year: "",
+      });
+      if (onCarAdded) onCarAdded();
     } catch (err) {
-      setMessage({ text: "Error adding car. Please try again.", type: "error" });
+      setMessage({ text: err.message, type: "error" });
     } finally {
       setLoading(false);
     }

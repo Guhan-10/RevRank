@@ -1,69 +1,96 @@
 from bson import ObjectId
+from bson.errors import InvalidId
 from flask import Blueprint, jsonify, request
 from service.performance import performance_score
 from utils.validation import validate_car
 from data_base import cars
 car_bp = Blueprint("cars", __name__)
 
+# Set by the server, never taken from the request body.
+COMPUTED_FIELDS = ("_id", "performance_score")
+
+
+def error(message, status):
+    """Every error response has the same shape: {"error": "<message>"}."""
+    return jsonify({"error": message}), status
+
+
+def serialize(car):
+    car["_id"] = str(car["_id"])
+    return car
+
+
+def parse_id(car_id):
+    try:
+        return ObjectId(car_id)
+    except (InvalidId, TypeError):
+        return None
+
+
+def read_car_body():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None
+    return {k: v for k, v in data.items() if k not in COMPUTED_FIELDS}
+
 
 @car_bp.route("/add-car", methods=["POST"])
 def add_car():
-    data = request.json
+    data = read_car_body()
+    if data is None:
+        return error("Request body must be a JSON object", 400)
     valid, msg = validate_car(data)
     if not valid:
-        return {"error": msg}
+        return error(msg, 400)
     data["performance_score"] = performance_score(data)
     cars.insert_one(data)
-    return jsonify({"meaasge": "car added successfully :)"})
+    return {"message": "car added successfully :)", "car": serialize(data)}, 201
 
 
 @car_bp.route("/cars", methods=["GET"])
 def get_cars():
-    car_list = []
-    for car in cars.find():
-        car["_id"] = str(car["_id"])
-        car_list.append(car)
-    return {"cars": car_list}
+    return {"cars": [serialize(car) for car in cars.find()]}
 
 
 @car_bp.route("/delete-car/<car_id>", methods=["DELETE"])
 def delete_car(car_id):
-    try:
-        result = cars.delete_one({"_id": ObjectId(car_id)})
-        if result.deleted_count == 1:
-            return {"message": "car deleted successfully :)"}
-        else:
-            return {"message": "car not found :("}
-    except Exception as e:
-        return {"error": str(e)}
+    oid = parse_id(car_id)
+    if oid is None:
+        return error("Invalid car id", 400)
+    result = cars.delete_one({"_id": oid})
+    if result.deleted_count == 0:
+        return error("Car not found", 404)
+    return {"message": "car deleted successfully :)"}
 
 
 @car_bp.route("/update-car/<car_id>", methods=["PUT"])
 def update_car(car_id):
-    data = request.json
-    try:
-        result = cars.update_one(
-            {"_id": ObjectId(car_id)},
-            {"$set": data}
-        )
-        if result.matched_count == 0:
-            return {"message": "car not found :("}
-        elif result.modified_count == 1:
-            return {"message": "car updated successfully :)"}
-        else:
-            return {"message": "car not found or no changes made :("}
-    except Exception as e:
-        return {"error": str(e)}
+    oid = parse_id(car_id)
+    if oid is None:
+        return error("Invalid car id", 400)
+    changes = read_car_body()
+    if changes is None:
+        return error("Request body must be a JSON object", 400)
+    car = cars.find_one({"_id": oid})
+    if car is None:
+        return error("Car not found", 404)
+
+    # Validate the car as it will be after the edit, then re-score it,
+    # so a partial edit can't leave bad data or a stale score behind.
+    updated = {k: v for k, v in car.items() if k not in COMPUTED_FIELDS}
+    updated.update(changes)
+    valid, msg = validate_car(updated)
+    if not valid:
+        return error(msg, 400)
+    updated["performance_score"] = performance_score(updated)
+    cars.update_one({"_id": oid}, {"$set": updated})
+    return {"message": "car updated successfully :)", "car": serialize({"_id": oid, **updated})}
 
 
 @car_bp.route("/top-cars")
 def top_cars():
-    if cars.count_documents({}) == 0:
-        return {"message": "no cars found :("}
-    result = list(cars.find().sort("performance_score", -1).limit(5))
-    for car in result:
-        car["_id"] = str(car["_id"])
-    return {"top_cars": result}
+    result = cars.find().sort("performance_score", -1).limit(5)
+    return {"top_cars": [serialize(car) for car in result]}
 
 
 @car_bp.route("/car-compare/<car_name1>/<car_name2>", methods=["POST"])
@@ -71,7 +98,7 @@ def car_compare(car_name1, car_name2):
     car1 = cars.find_one({"car_name": car_name1})
     car2 = cars.find_one({"car_name": car_name2})
     if not car1 or not car2:
-        return {"message": "one or both cars not found :("}
+        return error("One or both cars not found", 404)
     car1_score = car1.get("performance_score", 0)
     car2_score = car2.get("performance_score", 0)
     if car1_score > car2_score:

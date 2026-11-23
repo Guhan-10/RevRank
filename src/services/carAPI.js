@@ -1,48 +1,39 @@
 // Set per environment: .env.development for local, .env.production for the GitHub Pages build.
 const BASE_URL = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
 
-export const getCars = async () =>{
-    const res = await fetch(`${BASE_URL}/cars`);
-    return res.json();
+// Every call resolves with the JSON body, or throws an Error whose message
+// is safe to show the user (the API's {"error": ...} text when it sent one).
+const request = async (path, options) => {
+    let res;
+    try {
+        res = await fetch(`${BASE_URL}${path}`, options);
+    } catch (err) {
+        throw new Error("Can't reach the RevRank server. Is the backend running?");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
 };
 
-export const getTopCars = async () => {
-    const res = await fetch(`${BASE_URL}/top-cars`);
-    return res.json();
-};
+const jsonBody = (method, body) => ({
+    method,
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+});
 
-export const addCar = async (car) =>{
-    const res = await fetch(`${BASE_URL}/add-car`,{
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(car)
-    });
-    return res.json();
-};
+export const getCars = () => request("/cars");
 
-export const updateCar = async (carId, car) =>{
-    const res = await fetch(`${BASE_URL}/update-car/${carId}`,{
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(car)
-    });
-    return res.json();
-};
+export const getTopCars = () => request("/top-cars");
 
-export const deleteCar = async (carId) =>{
-    const res = await fetch(`${BASE_URL}/delete-car/${carId}`,{
-        method: "DELETE",
-    });
-    return res.json();
-};
+export const addCar = (car) => request("/add-car", jsonBody("POST", car));
 
-export const compareCars = async (car1, car2) =>{
-    const res = await fetch(`${BASE_URL}/car-compare/${car1}/${car2}`,{
-        method : "POST",
-    });
-    return res.json();
-};
+export const updateCar = (carId, car) => request(`/update-car/${carId}`, jsonBody("PUT", car));
+
+export const deleteCar = (carId) => request(`/delete-car/${carId}`, { method: "DELETE" });
+
+export const compareCars = (car1, car2) =>
+    request(`/car-compare/${car1}/${car2}`, { method: "POST" });

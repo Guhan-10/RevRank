@@ -5,16 +5,18 @@ import CarCard from "../components/CarCard";
 function ViewCars({ refreshKey }) {
     const [cars, setCars] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const fetchCars = () => {
         setLoading(true);
         getCars()
             .then(data => {
                 setCars(data.cars || []);
+                setError("");
                 setLoading(false);
             })
             .catch(err => {
-                console.error("Error fetching cars", err);
+                setError(err.message);
                 setLoading(false);
             });
     };
@@ -28,7 +30,7 @@ function ViewCars({ refreshKey }) {
             await deleteCar(carId);
             fetchCars();
         } catch (err) {
-            console.error("Failed to delete car.", err);
+            setError(`Couldn't delete the car: ${err.message}`);
         }
     };
 
@@ -41,7 +43,10 @@ function ViewCars({ refreshKey }) {
                 <p>Complete directory of all analyzed vehicles.</p>
             </div>
 
+            {error && <div className="alert-banner alert-error">{error}</div>}
+
             {cars.length === 0 ? (
+                !error &&
                 <div className="glass-panel" style={{ textAlign: "center" }}>
                     <p>No cars found. Add some cars to get started!</p>
                 </div>

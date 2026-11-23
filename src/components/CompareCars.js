@@ -6,12 +6,13 @@ function CompareCars({ refreshKey }) {
     const [car1, setCar1] = useState("");
     const [car2, setCar2] = useState("");
     const [result, setResult] = useState(null);
+    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         getCars()
             .then(data => setCars(data.cars || []))
-            .catch(err => console.error("Error fetching cars for comparison", err));
+            .catch(err => setError(err.message));
     }, [refreshKey]);
 
     const handleCompare = async (e) => {
@@ -26,11 +27,13 @@ function CompareCars({ refreshKey }) {
         }
 
         setLoading(true);
+        setResult(null);
+        setError("");
         try {
             const data = await compareCars(car1, car2);
             setResult(data.message);
         } catch (err) {
-            setResult("Error comparing cars.");
+            setError(err.message);
         } finally {
             setLoading(false);
         }
@@ -84,6 +87,8 @@ function CompareCars({ refreshKey }) {
                         {loading ? "Comparing..." : "Compare"}
                     </button>
                 </div>
+
+                {error && <div className="alert-banner alert-error">{error}</div>}
 
                 {result && (
                     <div className="compare-result animate-fade-in">

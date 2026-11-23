@@ -2,6 +2,7 @@ import os
 
 from flask import Flask
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 
 import data_base
 from routes.car_routes import car_bp
@@ -17,6 +18,18 @@ allowed_origins = [
     if origin.strip()
 ]
 CORS(app, origins=allowed_origins)
+
+
+# Unknown routes, wrong methods and crashes use the same {"error": ...} shape as the routes.
+@app.errorhandler(HTTPException)
+def handle_http_error(e):
+    return {"error": e.description}, e.code
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(e):
+    app.logger.exception(e)
+    return {"error": "Internal server error"}, 500
 
 
 @app.route('/')
