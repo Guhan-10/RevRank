@@ -35,5 +35,4 @@ export const updateCar = (carId, car) => request(`/update-car/${carId}`, jsonBod
 
 export const deleteCar = (carId) => request(`/delete-car/${carId}`, { method: "DELETE" });
 
-export const compareCars = (car1, car2) =>
-    request(`/car-compare/${car1}/${car2}`, { method: "POST" });
+export const compareCars = (carId1, carId2) => request(`/car-compare/${carId1}/${carId2}`);

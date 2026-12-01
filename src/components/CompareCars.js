@@ -57,7 +57,7 @@ function CompareCars({ refreshKey }) {
                         >
                             <option value="">Select a car...</option>
                             {cars.map(c => (
-                                <option key={`c1-${c._id}`} value={c.car_name}>{c.car_name} ({c.brand})</option>
+                                <option key={`c1-${c._id}`} value={c._id}>{c.car_name} ({c.brand}, {c.year})</option>
                             ))}
                         </select>
                     </div>
@@ -73,7 +73,7 @@ function CompareCars({ refreshKey }) {
                         >
                             <option value="">Select a car...</option>
                             {cars.map(c => (
-                                <option key={`c2-${c._id}`} value={c.car_name}>{c.car_name} ({c.brand})</option>
+                                <option key={`c2-${c._id}`} value={c._id}>{c.car_name} ({c.brand}, {c.year})</option>
                             ))}
                         </select>
                     </div>

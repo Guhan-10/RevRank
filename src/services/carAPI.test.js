@@ -44,6 +44,12 @@ describe('carAPI', () => {
     await expect(carAPI.getCars()).rejects.toThrow('Request failed (502)');
   });
 
+  test('compares two cars by id with a GET request', async () => {
+    await carAPI.compareCars('a1', 'b2');
+    expect(global.fetch.mock.calls[0][0]).toBe(`${API_URL}/car-compare/a1/b2`);
+    expect(global.fetch.mock.calls[0][1]).toBeUndefined();
+  });
+
   test('throws a readable message when the server is unreachable', async () => {
     global.fetch.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(carAPI.getCars()).rejects.toThrow("Can't reach the RevRank server");

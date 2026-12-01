@@ -1,23 +1,23 @@
 # v1 defect log (Stage 1.1)
 
-The 12 issues from the v1 review, each with how to reproduce it and what should happen instead. Each one is closed by a commit whose message starts with its step (for example `fix(stage-1.2)`), so `git log --grep "stage-1.2"` finds the fix. Every fix ships with a test that would have caught it.
+The 12 issues from the v1 review, each with how to reproduce it and what should happen instead. Each fix's commit message names its step (for example `stage-1.2`), so `git log --grep "stage-1.2"` finds it. Every fix ships with a test that would have caught it.
 
-Status as of 23 Nov 2026: 5 fixed, 2 partly fixed, 5 open.
+Status as of 1 Dec 2026 (end of Stage 1): 9 fixed, 2 partly fixed, 1 open by plan.
 
 | # | Issue | Fix step | Status |
 |---|---|---|---|
 | 1 | Live site cannot load data | 0.2, 0.3 | Partly fixed: API URL comes from env; no public backend yet (laptop-only decision) |
 | 2 | Page refresh returns 404 on GitHub Pages | 0.3 | Fixed |
-| 3 | Edit car is not wired up in the UI | 1.4 | Open (week 3) |
+| 3 | Edit car is not wired up in the UI | 1.4 | Fixed |
 | 4 | Update skips validation and re-scoring | 1.3 | Fixed |
 | 5 | `flask-cors` missing from `requirements.txt` | 0.2 | Fixed |
-| 6 | README API table doesn't match the code | 1.6 | Open (week 3) |
+| 6 | README API table doesn't match the code | 1.6 | Fixed (a test now compares the README table with the real routes) |
 | 7 | Errors return HTTP 200 | 1.2 | Fixed |
-| 8 | Compare looks cars up by name in the URL, via POST | 1.5 | Open (week 3) |
-| 9 | Scoring formula is too weak to rank | Stage 3 | Open (weeks 8–9) |
-| 10 | Year limit hard-coded to 2026 | 1.6 | Open (week 3) |
+| 8 | Compare looks cars up by name in the URL, via POST | 1.5 | Fixed |
+| 9 | Scoring formula is too weak to rank | Stage 3 | Open by plan (weeks 8–9) |
+| 10 | Year limit hard-coded to 2026 | 1.6 | Fixed |
 | 11 | Only test is the default CRA test, which fails | 0.4 | Fixed |
-| 12 | Small clean-ups | 1.2, 1.6 | Partly fixed: `meaasge` key, network errors only in the console |
+| 12 | Small clean-ups | 0.4, 1.2, 1.6 | Partly fixed: all but the Home stats, which wait for Stage 3 |
 
 ## Details
 
@@ -77,10 +77,15 @@ Status as of 23 Nov 2026: 5 fixed, 2 partly fixed, 5 open.
 - Expected: real tests for frontend and backend, run in CI.
 
 **12. Small clean-ups**
-- `package.json` name is `student-dashboard` (open, 1.6)
-- DB name typo `car_preformance_analyzer` (open, 1.6; needs a data migration)
+- `package.json` name is `student-dashboard` (fixed in 1.6: now `revrank`)
+- DB name typo `car_preformance_analyzer` (fixed in 1.6: now `car_performance_analyzer`; the old database was empty, so nothing to migrate)
 - Response key typo `meaasge` (fixed in 1.2)
 - Unused `refreshKey` in the Add Car page (fixed in 0.4)
-- Compare page says "AI-powered", but it is a score subtraction (open, 1.6)
+- Compare page and Home card say "AI", but it is a score subtraction (fixed in 1.6)
 - Network failures only go to the console (fixed in 1.2: pages show the error)
-- Home stats (11, 4, 1) are hard-coded (open, 1.6)
+- Home stats (11, 4, 1) are hard-coded (deferred to Stage 3: they describe the v1 form and formula, which Stage 3 replaces)
+
+## Stage 1 checklist (gate to Stage 2)
+
+- [ ] All 12 issues closed, each with a regression test. 9 are closed with tests. #1 waits for a public backend, #9 is Stage 3's job, and #12's Home stats wait for Stage 3.
+- [ ] Manual walkthrough of all 5 pages passes on desktop and phone. Add, edit, compare and error messages were checked in the browser on the laptop on 1 Dec 2026; the full walkthrough is yours, and the phone part waits for a public backend.

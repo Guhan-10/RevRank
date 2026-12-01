@@ -1,7 +1,13 @@
 import math
+from datetime import date
 
 TEXT_FIELDS = ["car_name", "brand", "vehicle_type", "engine_type", "transmission"]
 NUMBER_FIELDS = ["engine_cc", "horsepower", "mileage", "price", "year", "torque"]
+
+
+def max_year():
+    # Next year's models are on sale before the year starts.
+    return date.today().year + 1
 
 
 def is_number(value):
@@ -32,8 +38,8 @@ def validate_car(data):
         return False, "Mileage cannot be negative"
     if data["year"] != int(data["year"]):
         return False, "Year must be a whole number"
-    if data["year"] < 1886 or data["year"] > 2026:
-        return False, "Year must be between 1886 and 2026"
+    if data["year"] < 1886 or data["year"] > max_year():
+        return False, f"Year must be between 1886 and {max_year()}"
     if data["torque"] <= 0:
         return False, "Torque must be positive"
     return True, "Valid data"

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { getCars, deleteCar } from "../services/carAPI";
 import CarCard from "../components/CarCard";
+import EditCar from "../components/EditCar";
 
 function ViewCars({ refreshKey }) {
     const [cars, setCars] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [editing, setEditing] = useState(null);
 
     const fetchCars = () => {
         setLoading(true);
@@ -34,6 +36,12 @@ function ViewCars({ refreshKey }) {
         }
     };
 
+    // Swap in the saved car (with its new score) without reloading the whole list.
+    const handleSaved = (saved) => {
+        setCars(current => current.map(car => (car._id === saved._id ? saved : car)));
+        setEditing(null);
+    };
+
     if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading Database...</div>;
 
     return (
@@ -57,10 +65,14 @@ function ViewCars({ refreshKey }) {
                             key={car._id}
                             car={car}
                             onDelete={handleDelete}
-                        // onEdit={(car) => console.log('Edit clicked', car)}
+                            onEdit={setEditing}
                         />
                     ))}
                 </div>
+            )}
+
+            {editing && (
+                <EditCar car={editing} onClose={() => setEditing(null)} onSaved={handleSaved} />
             )}
         </div>
     );

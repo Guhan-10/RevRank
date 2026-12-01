@@ -13,7 +13,7 @@ const features = [
     {
         icon: "⚔️",
         title: "Compare Cars",
-        desc: "Head-to-head performance battles. Select any two cars and let the AI reveal which machine dominates the other.",
+        desc: "Head-to-head performance battles. Select any two cars and see which one scores higher.",
         to: "/compare",
         cta: "Start Battle",
         gradient: "from-purple",

@@ -93,17 +93,30 @@ def top_cars():
     return {"top_cars": [serialize(car) for car in result]}
 
 
-@car_bp.route("/car-compare/<car_name1>/<car_name2>", methods=["POST"])
-def car_compare(car_name1, car_name2):
-    car1 = cars.find_one({"car_name": car_name1})
-    car2 = cars.find_one({"car_name": car_name2})
+def compare_label(car, other):
+    # Same name on both sides: add brand and year so the message says which is which.
+    if car["car_name"] == other["car_name"]:
+        return f"{car['car_name']} ({car['brand']}, {car['year']})"
+    return car["car_name"]
+
+
+@car_bp.route("/car-compare/<car_id1>/<car_id2>", methods=["GET"])
+def car_compare(car_id1, car_id2):
+    oid1, oid2 = parse_id(car_id1), parse_id(car_id2)
+    if oid1 is None or oid2 is None:
+        return error("Invalid car id", 400)
+    if oid1 == oid2:
+        return error("Pick two different cars to compare", 400)
+    car1 = cars.find_one({"_id": oid1})
+    car2 = cars.find_one({"_id": oid2})
     if not car1 or not car2:
         return error("One or both cars not found", 404)
-    car1_score = car1.get("performance_score", 0)
-    car2_score = car2.get("performance_score", 0)
-    if car1_score > car2_score:
-        return {"message": f"{car1['car_name']} is better than {car2['car_name']}"}
-    elif car1_score < car2_score:
-        return {"message": f"{car2['car_name']} is better than {car1['car_name']}"}
-    else:
-        return {"message": f"{car1['car_name']} and {car2['car_name']} are equally good :)"}
+
+    name1, name2 = compare_label(car1, car2), compare_label(car2, car1)
+    score1 = car1.get("performance_score", 0)
+    score2 = car2.get("performance_score", 0)
+    if score1 > score2:
+        return {"message": f"{name1} is better than {name2}", "winner_id": car_id1}
+    if score1 < score2:
+        return {"message": f"{name2} is better than {name1}", "winner_id": car_id2}
+    return {"message": f"{name1} and {name2} are equally good :)", "winner_id": None}

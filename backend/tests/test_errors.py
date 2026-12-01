@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from bson import ObjectId
 
@@ -21,7 +23,7 @@ def assert_error(res, status):
     ({"car_name": 42}, "car_name must be non-empty text"),
     ({"price": 0}, "Price must be greater than 0"),
     ({"year": 2024.5}, "Year must be a whole number"),
-    ({"year": 1800}, "Year must be between 1886 and 2026"),
+    ({"year": 1800}, f"Year must be between 1886 and {date.today().year + 1}"),
 ])
 def test_add_car_rejects_invalid_values(client, sample_car, change, message):
     res = client.post("/add-car", json={**sample_car, **change})
@@ -66,8 +68,21 @@ def test_update_non_object_body(client, sample_car):
     assert_error(client.put(f"/update-car/{car_id}", json=[1, 2]), 400)
 
 
-def test_compare_missing_car(client):
-    assert_error(client.post("/car-compare/Nope/Nada"), 404)
+def test_compare_missing_car(client, sample_car):
+    car_id = client.post("/add-car", json=sample_car).get_json()["car"]["_id"]
+    assert_error(client.get(f"/car-compare/{car_id}/{MISSING_ID}"), 404)
+
+
+def test_compare_invalid_id(client):
+    assert_error(client.get(f"/car-compare/Swift/{MISSING_ID}"), 400)
+
+
+def test_compare_same_car_twice(client):
+    assert_error(client.get(f"/car-compare/{MISSING_ID}/{MISSING_ID}"), 400)
+
+
+def test_compare_by_post_is_gone(client):
+    assert_error(client.post(f"/car-compare/{MISSING_ID}/{str(ObjectId())}"), 405)
 
 
 def test_unknown_route_is_json(client):

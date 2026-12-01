@@ -12,7 +12,7 @@ function ComparePage() {
                     <span>Compare Cars</span>
                 </div>
                 <h1 className="page-title">Head-to-Head <span className="gradient-text">Battle</span></h1>
-                <p className="page-subtitle">Pick two cars and see which one dominates in an AI-powered performance showdown.</p>
+                <p className="page-subtitle">Pick two cars and see which one has the higher performance score.</p>
             </div>
 
             <div className="page-content-center">

@@ -45,10 +45,39 @@ def test_top_cars_empty_is_an_empty_list(client):
     assert res.get_json() == {"top_cars": []}
 
 
-def test_compare_by_name(client, sample_car):
-    client.post("/add-car", json={**sample_car, "car_name": "A", "horsepower": 150})
-    client.post("/add-car", json={**sample_car, "car_name": "B"})
+def add(client, car):
+    return client.post("/add-car", json=car).get_json()["car"]["_id"]
 
-    res = client.post("/car-compare/A/B")
+
+def test_compare_by_id(client, sample_car):
+    a = add(client, {**sample_car, "car_name": "A", "horsepower": 150})
+    b = add(client, {**sample_car, "car_name": "B"})
+
+    res = client.get(f"/car-compare/{a}/{b}")
     assert res.status_code == 200
-    assert res.get_json()["message"] == "A is better than B"
+    assert res.get_json() == {"message": "A is better than B", "winner_id": a}
+
+
+def test_compare_two_cars_with_the_same_name(client, sample_car):
+    old = add(client, {**sample_car, "year": 2019, "horsepower": 75})
+    new = add(client, {**sample_car, "year": 2024, "horsepower": 89})
+
+    body = client.get(f"/car-compare/{old}/{new}").get_json()
+    assert body["winner_id"] == new
+    assert body["message"] == ("Swift (Maruti Suzuki, 2024) is better than "
+                               "Swift (Maruti Suzuki, 2019)")
+
+
+def test_compare_names_with_a_slash(client, sample_car):
+    a = add(client, {**sample_car, "car_name": "Model 3/Long Range", "horsepower": 150})
+    b = add(client, {**sample_car, "car_name": "Swift"})
+
+    body = client.get(f"/car-compare/{a}/{b}").get_json()
+    assert body["message"] == "Model 3/Long Range is better than Swift"
+
+
+def test_compare_equal_scores(client, sample_car):
+    a = add(client, {**sample_car, "car_name": "A"})
+    b = add(client, {**sample_car, "car_name": "B"})
+
+    assert client.get(f"/car-compare/{a}/{b}").get_json()["winner_id"] is None

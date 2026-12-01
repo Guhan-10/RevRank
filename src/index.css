@@ -1323,3 +1323,31 @@ select option {
   font-weight: 600;
   flex: 1;
 }
+/* ── Modal (Edit Car) ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100; /* above the navbar (1000) */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+  overflow-y: auto;
+  background: rgba(8, 12, 24, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 860px;
+  background: var(--bg-secondary);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
