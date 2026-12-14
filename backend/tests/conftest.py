@@ -3,7 +3,7 @@ import pytest
 
 import data_base
 from app import app as flask_app
-from routes import car_routes
+from routes import car_routes, catalog_routes
 
 
 @pytest.fixture
@@ -11,6 +11,7 @@ def mongo(monkeypatch):
     client = mongomock.MongoClient()
     monkeypatch.setattr(data_base, "client", client)
     monkeypatch.setattr(car_routes, "cars", client.test_db.cars)
+    monkeypatch.setattr(catalog_routes, "catalog", client.test_db.catalog)
     return client
 
 

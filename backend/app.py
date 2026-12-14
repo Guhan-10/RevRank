@@ -6,9 +6,13 @@ from werkzeug.exceptions import HTTPException
 
 import data_base
 from routes.car_routes import car_bp
+from routes.catalog_routes import catalog_bp
 
 app = Flask(__name__)
 app.register_blueprint(car_bp)
+app.register_blueprint(catalog_bp)
+# Largest request accepted, mainly for catalogue CSV uploads (a 1,000-row CSV is about 250 KB).
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
 # Comma-separated list of origins allowed to call the API.
 # Origins only, no path (e.g. https://guhan-10.github.io, not .../RevRank).

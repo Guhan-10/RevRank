@@ -8,3 +8,5 @@ load_dotenv()
 client = MongoClient(os.getenv("MONGO_URI"), serverSelectionTimeoutMS=5000)
 db = client.car_performance_analyzer
 cars = db.cars
+# Stage 2 catalogue of Indian car variants, filled only by the CSV import.
+catalog = db.catalog

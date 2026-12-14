@@ -3,30 +3,20 @@
 Counts valid rows per segment and fuel type and flags segments under the target.
 Run from backend/:  python -m catalog.coverage path/to/catalog.csv
 """
-import csv
 import sys
 from collections import Counter
 
-from pydantic import ValidationError
-
-from catalog.schema import CarVariant, Segment
+from catalog.importer import parse_csv
+from catalog.schema import Segment
 
 TARGET_PER_SEGMENT = 15
 SEGMENTS = list(Segment.__args__)
 
 
 def read_catalog_csv(path):
-    """Return (valid CarVariant rows, [(line number, error message)])."""
-    valid, errors = [], []
-    with open(path, newline="", encoding="utf-8") as f:
-        for line, row in enumerate(csv.DictReader(f), start=2):
-            # Empty cells mean "not applicable" (e.g. engine_cc for an EV).
-            row = {k: (v if v.strip() else None) for k, v in row.items()}
-            try:
-                valid.append(CarVariant(**row))
-            except ValidationError as e:
-                errors.append((line, "; ".join(err["msg"] for err in e.errors())))
-    return valid, errors
+    """Return (valid CarVariant rows, [(line number, error message)]), using the import checks."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return parse_csv(f.read())
 
 
 def coverage(cars):

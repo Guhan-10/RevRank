@@ -35,6 +35,9 @@ class CarVariant(BaseModel):
     engine_cc: Optional[int] = Field(default=None, ge=600, le=5000)
     power_bhp: float = Field(ge=30, le=700)
     torque_nm: float = Field(ge=50, le=1000)
+    # The figures as the source printed them ("118 PS @ 6000 rpm"), kept for the accuracy check.
+    power_published: Optional[Text] = None
+    torque_published: Optional[Text] = None
     kerb_weight_kg: int = Field(ge=500, le=3500)
 
     # ARAI-certified figure: km per litre, or km per kg for CNG. Not used for EVs.

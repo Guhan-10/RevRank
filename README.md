@@ -35,6 +35,8 @@ revrank/
 │   ├── data_base.py        # MongoDB connection
 │   ├── requirements.txt    # runtime dependencies
 │   ├── requirements-dev.txt# + test dependencies
+│   ├── catalog/            # Stage 2 car catalogue: schema, CSV template, import, unit converters
+│   ├── scoring/            # Stage 3 scoring (weights survey analysis so far)
 │   ├── routes/             # API routes
 │   ├── service/            # Performance score
 │   ├── utils/              # Validation
@@ -84,8 +86,9 @@ The backend runs at `http://127.0.0.1:5000`. Check `http://127.0.0.1:5000/health
 |---|---|---|
 | `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017` |
 | `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API | `http://localhost:3000` |
+| `CATALOG_IMPORT_TOKEN` | Secret for `POST /catalog/import`; empty turns that endpoint off | empty |
 
-Data is stored in the `car_performance_analyzer` database, `cars` collection.
+Data is stored in the `car_performance_analyzer` database: user cars in `cars`, the car catalogue in `catalog`. Load the catalogue from its CSV with `python -m catalog.importer catalog/catalog.csv` (see [docs/data-entry.md](docs/data-entry.md)).
 
 ### 3. Set Up the Frontend
 
@@ -113,6 +116,8 @@ Every error response is `{"error": "<message>"}` with a 4xx/5xx status.
 | DELETE | `/delete-car/<car_id>` | Delete a car | 200 `{"message"}` |
 | GET    | `/top-cars` | Top 5 cars by score | 200 `{"top_cars": [...]}` |
 | GET    | `/car-compare/<car_id1>/<car_id2>` | Compare two cars by score | 200 `{"message", "winner_id"}` |
+| GET    | `/catalog` | Catalogue of Indian car variants | 200 `{"cars": [...], "count"}` |
+| POST   | `/catalog/import` | Replace the catalogue from a CSV (body or `file` upload); needs `X-Import-Token`; `?dry_run=1` only checks | 200 counts; 400 with `row_errors` |
 
 Car fields: `car_name`, `brand`, `vehicle_type`, `engine_type`, `transmission` (text); `engine_cc`, `horsepower`, `torque`, `mileage`, `price`, `year` (numbers). `year` runs from 1886 to next year. `performance_score` is computed by the server.
 

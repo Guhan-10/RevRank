@@ -1,17 +1,10 @@
-import csv
-
 from catalog.coverage import coverage, format_report, read_catalog_csv
-from catalog.schema import CarVariant
+from tests.test_catalog_import import template_row, to_csv
 from tests.test_catalog_schema import EV, PETROL
 
 
 def write_csv(path, rows):
-    fields = list(CarVariant.model_fields)
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({k: ("" if row.get(k) is None else row[k]) for k in fields})
+    path.write_text(to_csv([template_row(row) for row in rows]), encoding="utf-8")
 
 
 def test_counts_per_segment_and_fuel(tmp_path):

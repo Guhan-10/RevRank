@@ -36,11 +36,11 @@ One row is one variant of one model year, for example "Maruti Suzuki Swift ZXi A
 
 ## Units, as published vs as stored
 
-Brochures sometimes give power in PS and torque in kgm. Store bhp and Nm; the converters come in step 2.5 (1 PS = 0.986 bhp, 1 kgm = 9.807 Nm). Prices are stored in rupees, not lakh: ₹8.45 lakh is `845000`.
+Brochures sometimes give power in PS or kW and torque in kgm. The spreadsheet has `power` and `torque` columns that take the value as published, unit included ("118 PS @ 6000 rpm"). The import converts them into `power_bhp` and `torque_nm` (1 PS = 0.986 bhp, 1 kW = 1.341 bhp, 1 kgm = 9.807 Nm) and keeps the original text in `power_published` and `torque_published`. Prices are stored in rupees: "8.45 lakh" in the spreadsheet is stored as `845000`. See [data-entry.md](data-entry.md).
 
 ## Open decision
 
-- **Reference city for prices.** Prices differ by city. The plan uses one city for every row; Delhi is the usual choice in Indian car media. Pick one before data entry starts in week 5.
+- **Reference city for prices.** Prices differ by city. The plan uses one city for every row; Delhi is the usual choice in Indian car media. Still open on 14 Dec 2026; pick one before entering prices, because every row must use the same city.
 
 ## For the 3–5 enthusiast reviewers
 
